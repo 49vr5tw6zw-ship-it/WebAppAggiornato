@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KB &amp; Bodyweight 4-Day Tracker</title>
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              950: '#090d16',
+              900: '#0f172a',
+              850: '#131d33',
+              800: '#1e293b',
+              700: '#334155',
+            },
+            accent: {
+              DEFAULT: '#38bdf8',
+              bright: '#7dd3fc',
+              lime: '#a3e635',
+              amber: '#fbbf24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Stili personalizzati e miglioramenti tattili */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Checkbox personalizzata ad alta leggibilità */
+    .kb-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 0.45rem;
+      border: 2px solid #475569;
+      background-color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .kb-checkbox:hover {
+      border-color: #38bdf8;
+    }
+
+    .kb-checkbox:checked {
+      background-color: #38bdf8;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .kb-checkbox:checked::after {
+      content: "";
+      width: 0.45rem;
+      height: 0.8rem;
+      border: solid #090d16;
+      border-width: 0 2.4px 2.4px 0;
+      transform: rotate(45deg);
+      margin-top: -1px;
+    }
+
+    /* Nasconde le frecce numeriche standard su input compatti se necessario */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.55;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Contenitore principale dell'app -->
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24">
+
+    <!-- Header dell'applicazione -->
+    <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-slate-800/80 pb-5">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-sky-500/10 text-sky-400 border border-sky-500/20 mb-2">
+          <span>Kettlebell &amp; Corpo Libero</span>
+          <span class="text-slate-600">•</span>
+          <span>4 Giorni</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Workout Tracker KB &amp; Bodyweight
+        </h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Spunta esercizi e giri, personalizza carichi o note e usa il timer integrato per EMOM, AMRAP, Metcon e pause.
+        </p>
+      </div>
+
+      <!-- Indicatore stato salvataggio locale -->
+      <div class="flex items-center gap-2 text-xs text-slate-400 bg-surface-900 border border-slate-800 px-3 py-2 rounded-xl self-start sm:self-auto">
+        <span class="w-2 h-2 rounded-full bg-lime-400 animate-pulse"></span>
+        <span id="save-status">Salvato in locale</span>
+      </div>
+    </header>
+
+    <!-- 1. Selettore Giorno 1 - Giorno 4 -->
+    <section aria-label="Selettore sedute" class="mb-6">
+      <div id="day-selector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Generato dinamicamente via JS -->
+      </div>
+    </section>
+
+    <!-- Layout principale: Seduta attiva + Riepilogo & Timer -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Colonna Sinistra: Riepilogo Tempo Totale, Azzera Spunte & Timer Integrato -->
+      <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-5">
+
+        <!-- 4. Riepilogo Tempo Totale & Pulsante Azzera Spunte Giorno -->
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Riepilogo Seduta
+            </span>
+            <span id="active-day-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/25">
+              Giorno 1
+            </span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-3 mb-2">
+            <div>
+              <div class="text-xs text-slate-400">Tempo totale stimato</div>
+              <div id="total-duration-display" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5">
+                -- min
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-400">Completamento</div>
+              <div id="completion-percent" class="text-lg font-bold text-lime-400 mt-0.5">
+                0%
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra di avanzamento del giorno -->
+          <div class="w-full h-2.5 bg-surface-950 rounded-full overflow-hidden border border-slate-800/90 mb-3">
+            <div id="completion-bar" class="h-full bg-gradient-to-r from-sky-400 to-lime-400 transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+
+          <div id="completion-count-text" class="text-xs text-slate-400 mb-4">
+            0 di 0 spunte completate oggi
+          </div>
+
+          <!-- Pulsante obbligatorio sotto il tempo totale -->
+          <button
+            id="reset-day-checks-btn"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-surface-850 hover:bg-slate-800 active:scale-[0.99] text-slate-200 border border-slate-700/80 hover:border-sky-400/50 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Azzera spunte giorno</span>
+          </button>
+
+          <!-- Feedback non bloccante (nessun alert/confirm) -->
+          <div id="feedback-banner" class="hidden mt-3 text-xs px-3 py-2 rounded-lg bg-lime-500/10 text-lime-300 border border-lime-500/25"></div>
+        </div>
+
+        <!-- 5. Timer / Cronometro Integrato Pratico e Discreto -->
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Timer Allenamento
+              </span>
+            </div>
+
+            <!-- Toggle suono beep opzionale -->
+            <button
+              id="sound-toggle-btn"
+              type="button"
+              title="Attiva/disattiva segnale acustico"
+              class="text-xs px-2.5 py-1 rounded-lg bg-surface-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition cursor-pointer"
+            >
+              🔊 Audio ON
+            </button>
+          </div>
+
+          <!-- Modalità timer -->
+          <div class="grid grid-cols-3 gap-1.5 bg-surface-950 p-1 rounded-xl border border-slate-800 mb-4 text-xs font-semibold">
+            <button data-timer-mode="stopwatch" type="button" class="timer-mode-btn py-1.5 px-2 rounded-lg bg-sky-500 text-slate-950 transition cursor-pointer">
+              Cronometro
+            </button>
+            <button data-timer-mode="countdown" type="button" class="timer-mode-btn py-1.5 px-2 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+              Countdown
+            </button>
+            <button data-timer-mode="interval" type="button" class="timer-mode-btn py-1.5 px-2 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+              EMOM / Round
+            </button>
+          </div>
+
+          <!-- Display principale timer -->
+          <div class="bg-surface-950 border border-slate-800/90 rounded-2xl p-4 text-center mb-3">
+            <div id="timer-sublabel" class="text-[11px] font-semibold uppercase tracking-wider text-sky-400 mb-1">
+              Tempo trascorso
+            </div>
+            <div id="timer-display" class="text-4xl sm:text-5xl font-extrabold tabular-nums tracking-tight text-white">
+              00:00
+            </div>
+            <div id="timer-round-info" class="text-xs text-slate-400 mt-1.5 min-h-[1rem]">
+              Pronto all'avvio
+            </div>
+          </div>
+
+          <!-- Preset rapidi contestuali al giorno / formati -->
+          <div class="mb-4">
+            <div class="text-[11px] font-medium text-slate-400 mb-1.5">Preset rapidi</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-preset="emom3" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-surface-850 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition cursor-pointer">
+                Warmup EMOM 3'
+              </button>
+              <button data-preset="amrap5" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-surface-850 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition cursor-pointer">
+                AMRAP 5'
+              </button>
+              <button data-preset="emom11" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-surface-850 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition cursor-pointer">
+                EMOM 11' (1'/round)
+              </button>
+              <button data-preset="metcon230" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-surface-850 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition cursor-pointer">
+                Metcon 2:30 × 5
+              </button>
+              <button data-preset="rest90" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-surface-850 hover:bg-slate-800 text-slate-200 border border-slate-700/70 transition cursor-pointer">
+                Pausa 1:30
+              </button>
+            </div>
+          </div>
+
+          <!-- Impostazioni compatte per Countdown o EMOM / Round -->
+          <div id="timer-custom-controls" class="hidden grid-cols-2 gap-2.5 mb-4 bg-surface-950/70 p-3 rounded-xl border border-slate-800/80 text-xs">
+            <div id="interval-sec-box">
+              <label for="interval-seconds-input" class="block text-slate-400 mb-1">Intervallo (sec)</label>
+              <input id="interval-seconds-input" type="number" min="10" max="600" step="5" value="60"
+                class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-semibold focus:outline-none focus:border-sky-400" />
+            </div>
+            <div id="interval-rounds-box">
+              <label for="interval-rounds-input" class="block text-slate-400 mb-1">Round totali</label>
+              <input id="interval-rounds-input" type="number" min="1" max="50" step="1" value="5"
+                class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-semibold focus:outline-none focus:border-sky-400" />
+            </div>
+            <div id="countdown-min-box" class="col-span-2 hidden">
+              <label for="countdown-minutes-input" class="block text-slate-400 mb-1">Durata Countdown (minuti)</label>
+              <input id="countdown-minutes-input" type="number" min="0.5" max="120" step="0.5" value="5"
+                class="w-full bg-surface-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-semibold focus:outline-none focus:border-sky-400" />
+            </div>
+          </div>
+
+          <!-- Controlli Start / Pausa / Reset -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              id="timer-start-pause-btn"
+              type="button"
+              class="py-2.5 px-4 rounded-xl text-sm font-bold bg-sky-400 hover:bg-sky-300 active:scale-[0.99] text-slate-950 transition cursor-pointer"
+            >
+              Avvia
+            </button>
+            <button
+              id="timer-reset-btn"
+              type="button"
+              class="py-2.5 px-4 rounded-xl text-sm font-semibold bg-surface-850 hover:bg-slate-800 active:scale-[0.99] text-slate-200 border border-slate-700/80 transition cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Colonna Destra: Contenuto del Giorno Selezionato -->
+      <main id="workout-content" class="lg:col-span-8 space-y-5">
+        <!-- Generato dinamicamente via JS -->
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * TRACKER ALLENAMENTO 4 GIORNI - KETTLEBELL & CORPO LIBERO
+     * Architettura single-file con persistenza in localStorage e Web Audio API.
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'kb_bodyweight_4day_tracker_v1';
+
+    // Riscaldamento rapido (4 min) comune a tutti i giorni
+    const WARMUP_BLOCK = {
+      id: 'warmup',
+      badge: '4 min',
+      badgeColor: 'amber',
+      title: 'Riscaldamento Rapido',
+      subtitle: 'Mobilità dinamica (1 min) + 3 min EMOM',
+      rounds: 1,
+      items: [
+        {
+          id: 'wu_mob',
+          name: 'Mobilità dinamica articolare',
+          prescription: '1 min — anche, caviglie, torace, spalle e attivazione glutei',
+          defaultLoad: 'Corpo libero',
+          defaultNote: 'Ritmo fluido, respira'
+        },
+        {
+          id: 'wu_emom_1',
+          name: 'EMOM Min 1: Goblet Squat con pausa 2"',
+          prescription: '1 min — fermo 2" in buca, controllo del tronco',
+          defaultLoad: '24 kg',
+          defaultNote: 'Pausa netta 2"'
+        },
+        {
+          id: 'wu_emom_2',
+          name: 'EMOM Min 2: Push-up scapolari + lenti',
+          prescription: '1 min — protrazione/retrazione scapolare + eccentrica controllata',
+          defaultLoad: 'Corpo libero',
+          defaultNote: '3" in discesa'
+        },
+        {
+          id: 'wu_emom_3',
+          name: 'EMOM Min 3: Kettlebell Swing',
+          prescription: '1 min — estensione esplosiva d’anca, schiena neutra',
+          defaultLoad: '24 kg',
+          defaultNote: 'Snap d’anca'
+        }
+      ]
+    };
+
+    // Definizione completa dei 4 giorni di allenamento
+    const WORKOUT_DAYS = [
+      {
+        dayNumber: 1,
+        shortLabel: 'Giorno 1',
+        title: 'Upper Body',
+        estimatedMinutes: 34,
+        durationLabel: '~34 min',
+        summary: 'Spinta e tirata upper, controllo scapolare e finisher metabolico AMRAP 5\'.',
+        blocks: [
+          WARMUP_BLOCK,
+          {
+            id: 'd1_block_a',
+            badge: '4 giri',
+            badgeColor: 'sky',
+            title: 'Blocco A — Forza & Tirata Upper',
+            subtitle: 'Clean & Press + Rematore a un braccio',
+            rounds: 4,
+            items: [
+              {
+                id: 'd1_a_clean_press',
+                name: 'Clean & Press',
+                prescription: '4 giri — alterna o per lato con rack solido e glutei/core in tensione',
+                defaultLoad: '24 kg',
+                defaultNote: 'Strict o push press controllato'
+              },
+              {
+                id: 'd1_a_row',
+                name: 'Rematore a un braccio',
+                prescription: '4 giri — trazione verso l’anca/costole senza ruotare il busto',
+                defaultLoad: '36 kg',
+                defaultNote: 'Pausa 1" al picco'
+              }
+            ]
+          },
+          {
+            id: 'd1_block_b',
+            badge: '3 giri',
+            badgeColor: 'sky',
+            title: 'Blocco B — Spinta Avanzata & Mobilità',
+            subtitle: 'Deficit / Pseudo Planche Push-up + Kettlebell Halo',
+            rounds: 3,
+            items: [
+              {
+                id: 'd1_b_pushup',
+                name: 'Deficit / Pseudo Planche Push-up',
+                prescription: '3 giri — mani leggermente ruotate in fuori, lean avanti o deficit',
+                defaultLoad: 'Corpo libero',
+                defaultNote: 'Scapole attive'
+              },
+              {
+                id: 'd1_b_halo',
+                name: 'Kettlebell Halo',
+                prescription: '3 giri — rotazione controllata attorno al capo, core fermo',
+                defaultLoad: '24 kg',
+                defaultNote: 'DX e SX bilanciati'
+              }
+            ]
+          },
+          {
+            id: 'd1_finisher',
+            badge: "AMRAP 5'",
+            badgeColor: 'lime',
+            title: "Finisher — AMRAP 5'",
+            subtitle: 'Massimi giri/qualità in 5 minuti: Swing, Diamond/esplosivi, Mountain Climber',
+            rounds: 1,
+            items: [
+              {
+                id: 'd1_fin_swing',
+                name: 'Kettlebell Swing (AMRAP 5\')',
+                prescription: 'Nel circuito AMRAP 5\' — potenza d’anca e ritmo costante',
+                defaultLoad: '36 kg',
+                defaultNote: 'Ripetizioni pulite'
+              },
+              {
+                id: 'd1_fin_pushup',
+                name: 'Diamond / Push-up esplosivi (AMRAP 5\')',
+                prescription: 'Nel circuito AMRAP 5\' — tricipiti e reattività',
+                defaultLoad: 'Corpo libero',
+                defaultNote: 'Scala se cala la tecnica'
+              },
+              {
+                id: 'd1_fin_mc',
+                name: 'Mountain Climber (AMRAP 5\')',
+                prescription: 'Nel circuito AMRAP 5\' — bacino basso, spinta continua sulle mani',
+                defaultLoad: 'Corpo libero',
+                defaultNote: 'Ritmo sostenuto'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        dayNumber: 2,
+        shortLabel: 'Giorno 2',
+        title: 'Lower Body & Catena Posteriore',
+        estimatedMinutes: 36,
+        durationLabel: '~36 min',
+        summary: 'Lavoro unilaterale di gambe/glutei e blocco EMOM 11\' ad alta densità.',
+        blocks: [
+          WARMUP_BLOCK,
+          {
+            id: 'd2_block_a',
+            badge: '4 giri',
+            badgeColor: 'sky',
+            title: 'Blocco A — Unilaterale Gambe & Catena Posteriore',
+            subtitle: 'Bulgarian Split Squat / Reverse Lunge in Rack o offset + Single-Leg RDL',
+            rounds: 4,
+            items: [
+              {
+                id: 'd2_a_lunge',
+                name: 'Bulgarian Split Squat / Reverse Lunge (Rack o offset)',
+                prescription: '4 giri — posizione front rack o offset per lato, controllo in discesa',
+                defaultLoad: '24 kg',
+                defaultNote: 'Rack o offset'
+              },
+              {
+                id: 'd2_a_slrdl',
+                name: 'Single-Leg RDL',
+                prescription: '4 giri — hinge su una gamba, bacino allineato, ritorno forte',
+                defaultLoad: '24 kg',
+                defaultNote: 'Focus femorali/glutei'
+              }
+            ]
+          },
+          {
+            id: 'd2_block_b',
+            badge: "EMOM 11'",
+            badgeColor: 'lime',
+            title: "Blocco B — EMOM 11'",
+            subtitle: 'Minuti dispari: 15 Swing 36 kg • Minuti pari: 12 Jump Squat / Goblet Squat 3-1-1',
+            rounds: 1,
+            items: [
+              {
+                id: 'd2_b_odd',
+                name: 'Minuti dispari (1, 3, 5, 7, 9, 11): 15 Swing',
+                prescription: 'EMOM 11\' — 15 ripetizioni esplosive entro il minuto',
+                defaultLoad: '36 kg',
+                defaultNote: '15 reps / min dispari'
+              },
+              {
+                id: 'd2_b_even',
+                name: 'Minuti pari (2, 4, 6, 8, 10): 12 Jump Squat / Goblet Squat 3-1-1',
+                prescription: 'EMOM 11\' — 12 Jump Squat oppure Goblet Squat con tempo 3-1-1',
+                defaultLoad: '24 kg',
+                defaultNote: '12 reps / tempo 3-1-1'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        dayNumber: 3,
+        shortLabel: 'Giorno 3',
+        title: 'Kettlebell Complex & Core Anti-Rotazione',
+        estimatedMinutes: 35,
+        durationLabel: '~35 min',
+        summary: 'Complex unilaterale continuo con 24 kg e blocco core anti-rotazione + verticale.',
+        blocks: [
+          WARMUP_BLOCK,
+          {
+            id: 'd3_block_a',
+            badge: '5 giri',
+            badgeColor: 'sky',
+            title: 'Blocco A — Complex Unilaterale (5 giri)',
+            subtitle: '5 Clean + 5 Front Squat + 5 Push/Strict Press + 5 Reverse Lunge DX poi SX con 24 kg',
+            rounds: 5,
+            items: [
+              {
+                id: 'd3_a_complex_dx',
+                name: 'Complex Lato DX (5 Clean + 5 Front Squat + 5 Push/Strict Press + 5 Reverse Lunge)',
+                prescription: '5 giri — sequenza continua senza posare il KB (se possibile) sul lato destro',
+                defaultLoad: '24 kg',
+                defaultNote: '5+5+5+5 DX'
+              },
+              {
+                id: 'd3_a_complex_sx',
+                name: 'Complex Lato SX (5 Clean + 5 Front Squat + 5 Push/Strict Press + 5 Reverse Lunge)',
+                prescription: '5 giri — sequenza completa sul lato sinistro con stessa qualità tecnica',
+                defaultLoad: '24 kg',
+                defaultNote: '5+5+5+5 SX'
+              }
+            ]
+          },
+          {
+            id: 'd3_block_b',
+            badge: '3 giri',
+            badgeColor: 'sky',
+            title: 'Blocco B — Core Anti-Rotazione & Pike',
+            subtitle: 'Suitcase Carry 36 kg + Plank Body Saw / RKC Plank + Pike Push-up',
+            rounds: 3,
+            items: [
+              {
+                id: 'd3_b_carry',
+                name: 'Suitcase Carry',
+                prescription: '3 giri — camminata composta, spalle livellate, anti-flessione laterale',
+                defaultLoad: '36 kg',
+                defaultNote: 'DX e SX'
+              },
+              {
+                id: 'd3_b_plank',
+                name: 'Plank Body Saw / RKC Plank',
+                prescription: '3 giri — massima tensione glutei, addome e dorsali',
+                defaultLoad: 'Corpo libero',
+                defaultNote: 'RKC o Body Saw'
+              },
+              {
+                id: 'd3_b_pike',
+                name: 'Pike Push-up',
+                prescription: '3 giri — testa verso l’avanti/basso tra le mani, controllo spalle',
+                defaultLoad: 'Corpo libero',
+                defaultNote: 'Angolo a V rovesciata'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        dayNumber: 4,
+        shortLabel: 'Giorno 4',
+        title: 'Full Body Atletismo & Metabolico',
+        estimatedMinutes: 35,
+        durationLabel: '~35 min',
+        summary: 'Potenza balistica con Snatch/High Pull, Floor Press unilaterale e Metcon a intervalli.',
+        blocks: [
+          WARMUP_BLOCK,
+          {
+            id: 'd4_block_a',
+            badge: '4 giri',
+            badgeColor: 'sky',
+            title: 'Blocco A — Potenza & Floor Press Unilaterale',
+            subtitle: 'Kettlebell Snatch / High Pull 24 kg + Floor Press a un braccio 24 kg',
+            rounds: 4,
+            items: [
+              {
+                id: 'd4_a_snatch',
+                name: 'Kettlebell Snatch / High Pull',
+                prescription: '4 giri — trazione esplosiva e inserimento fluido o high pull controllato',
+                defaultLoad: '24 kg',
+                defaultNote: 'Snatch o High Pull'
+              },
+              {
+                id: 'd4_a_floor_press',
+                name: 'Floor Press a un braccio',
+                prescription: '4 giri — gomiti a ~45°, pausa leggera del tricipite a terra',
+                defaultLoad: '24 kg',
+                defaultNote: 'Un braccio DX e SX'
+              }
+            ]
+          },
+          {
+            id: 'd4_block_b',
+            badge: 'Ogni 2:30 × 5',
+            badgeColor: 'lime',
+            title: 'Blocco B — Metcon ogni 2:30 × 5 round',
+            subtitle: '15 Swing 36 kg + 10 Goblet Squat 24 kg + 8 Burpees (recupero nel tempo restante dei 2:30)',
+            rounds: 5,
+            items: [
+              {
+                id: 'd4_b_swing',
+                name: '15 Kettlebell Swing',
+                prescription: 'Ogni 2:30 × 5 round — partenza decisa, estensione completa',
+                defaultLoad: '36 kg',
+                defaultNote: '15 reps / round'
+              },
+              {
+                id: 'd4_b_squat',
+                name: '10 Goblet Squat',
+                prescription: 'Ogni 2:30 × 5 round — profondità costante, busto verticale',
+                defaultLoad: '24 kg',
+                defaultNote: '10 reps / round'
+              },
+              {
+                id: 'd4_b_burpees',
+                name: '8 Burpees',
+                prescription: 'Ogni 2:30 × 5 round — ritmo fluido fino alla chiusura del round',
+                defaultLoad: 'Corpo libero',
+                defaultNote: '8 reps / round'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Stato applicativo persistente
+    let state = loadState();
+
+    // Stato del timer (non salvato in localStorage per evitare partenze indesiderate al refresh)
+    const timerState = {
+      mode: 'stopwatch', // 'stopwatch' | 'countdown' | 'interval'
+      running: false,
+      elapsedSeconds: 0,
+      remainingSeconds: 0,
+      intervalSeconds: 60,
+      totalRounds: 5,
+      currentRound: 1,
+      intervalElapsedInRound: 0,
+      soundEnabled: true,
+      tickId: null
+    };
+
+    // AudioContext per segnali acustici discreti senza file esterni
+    let audioCtx = null;
+
+    function playBeep(freq = 880, duration = 0.14) {
+      if (!timerState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {
+        // Ignora eventuali blocchi audio del browser
+      }
+    }
+
+    /**
+     * Carica lo stato salvato da localStorage o crea quello predefinito.
+     */
+    function loadState() {
+      const fallback = {
+        activeDay: 1,
+        checks: {}, // chiave: `${dayNum}_${blockId}_${itemId}_r${roundIdx}` -> boolean
+        customData: {} // chiave: `${dayNum}_${itemId}` -> { load: string, note: string }
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          activeDay: [1, 2, 3, 4].includes(parsed.activeDay) ? parsed.activeDay : 1,
+          checks: typeof parsed.checks === 'object' && parsed.checks !== null ? parsed.checks : {},
+          customData: typeof parsed.customData === 'object' && parsed.customData !== null ? parsed.customData : {}
+        };
+      } catch (err) {
+        console.warn('Errore lettura localStorage:', err);
+        return fallback;
+      }
+    }
+
+    /**
+     * Salva lo stato corrente in localStorage e aggiorna l'indicatore visivo.
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const el = document.getElementById('save-status');
+        if (el) {
+          el.textContent = 'Salvato in locale';
+        }
+      } catch (err) {
+        console.warn('Errore salvataggio localStorage:', err);
+        const el = document.getElementById('save-status');
+        if (el) {
+          el.textContent = 'Storage non disponibile';
+        }
+      }
+    }
+
+    /**
+     * Mostra un messaggio di feedback discreto senza usare alert().
+     */
+    let feedbackTimeout = null;
+    function showFeedback(message) {
+      const banner = document.getElementById('feedback-banner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+      if (feedbackTimeout) clearTimeout(feedbackTimeout);
+      feedbackTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2600);
+    }
+
+    /**
+     * Restituisce i dati personalizzati (carico e nota) per un esercizio di un determinato giorno.
+     */
+    function getItemCustomData(dayNumber, item) {
+      const key = `${dayNumber}_${item.id}`;
+      const saved = state.customData[key];
+      return {
+        load: saved && typeof saved.load === 'string' ? saved.load : item.defaultLoad,
+        note: saved && typeof saved.note === 'string' ? saved.note : item.defaultNote
+      };
+    }
+
+    /**
+     * Restituisce la chiave di spunta per un esercizio e un giro specifico (1-based).
+     */
+    function getCheckKey(dayNumber, blockId, itemId, roundNum) {
+      return `d${dayNumber}__${blockId}__${itemId}__r${roundNum}`;
+    }
+
+    /**
+     * Calcola il completamento delle spunte per un dato giorno.
+     */
+    function getDayProgress(dayObj) {
+      let total = 0;
+      let checked = 0;
+
+      for (const block of dayObj.blocks) {
+        const rounds = Math.max(1, block.rounds || 1);
+        for (const item of block.items) {
+          for (let r = 1; r <= rounds; r++) {
+            total += 1;
+            const key = getCheckKey(dayObj.dayNumber, block.id, item.id, r);
+            if (state.checks[key]) {
+              checked += 1;
+            }
+          }
+        }
+      }
+
+      const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+      return { checked, total, percent };
+    }
+
+    /**
+     * Renderizza il selettore Giorno 1 - Giorno 4 in alto.
+     */
+    function renderDaySelector() {
+      const container = document.getElementById('day-selector');
+      if (!container) return;
+
+      container.innerHTML = WORKOUT_DAYS.map((day) => {
+        const isActive = day.dayNumber === state.activeDay;
+        const progress = getDayProgress(day);
+
+        return `
+          <button
+            type="button"
+            data-select-day="${day.dayNumber}"
+            aria-pressed="${isActive}"
+            class="group text-left rounded-2xl p-4 border transition-all duration-150 cursor-pointer flex flex-col justify-between gap-2.5 ${
+              isActive
+                ? 'bg-surface-850 border-sky-400 ring-2 ring-sky-400/25 shadow-lg shadow-sky-950/40'
+                : 'bg-surface-900/90 border-slate-800 hover:border-slate-700 hover:bg-surface-850/60'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${
+                isActive
+                  ? 'bg-sky-400 text-slate-950'
+                  : 'bg-surface-950 text-sky-400 border border-slate-800 group-hover:border-slate-700'
+              }">
+                ${day.shortLabel}
+              </span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-surface-950/90 text-slate-300 border border-slate-800/80">
+                ${day.durationLabel}
+              </span>
+            </div>
+
+            <div>
+              <div class="font-bold text-sm sm:text-base text-white leading-snug">
+                ${escapeHtml(day.title)}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/70">
+              <span>Spunte: <strong class="text-slate-200">${progress.checked}/${progress.total}</strong></span>
+              <span class="${progress.percent === 100 ? 'text-lime-400 font-semibold' : ''}">${progress.percent}%</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Aggiorna il pannello di riepilogo a sinistra (tempo totale, percentuale, barra).
+     */
+    function renderSummaryPanel(dayObj) {
+      const badge = document.getElementById('active-day-badge');
+      const durationEl = document.getElementById('total-duration-display');
+      const percentEl = document.getElementById('completion-percent');
+      const barEl = document.getElementById('completion-bar');
+      const countTextEl = document.getElementById('completion-count-text');
+
+      const progress = getDayProgress(dayObj);
+
+      if (badge) badge.textContent = `${dayObj.shortLabel} • ${dayObj.title}`;
+      if (durationEl) durationEl.textContent = `${dayObj.estimatedMinutes} min`;
+      if (percentEl) percentEl.textContent = `${progress.percent}%`;
+      if (barEl) barEl.style.width = `${progress.percent}%`;
+      if (countTextEl) {
+        countTextEl.textContent = `${progress.checked} di ${progress.total} spunte completate su ${dayObj.shortLabel}`;
+      }
+    }
+
+    /**
+     * Restituisce le classi badge in base al tipo di blocco.
+     */
+    function getBadgeClasses(color) {
+      switch (color) {
+        case 'amber':
+          return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        case 'lime':
+          return 'bg-lime-500/15 text-lime-300 border-lime-500/30';
+        default:
+          return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      }
+    }
+
+    /**
+     * Renderizza tutti i blocchi e gli esercizi del giorno attivo.
+     */
+    function renderWorkoutContent(dayObj) {
+      const container = document.getElementById('workout-content');
+      if (!container) return;
+
+      const headerHtml = `
+        <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">
+              ${dayObj.shortLabel} di 4
+            </span>
+            <span class="text-xs font-semibold text-slate-300 bg-surface-950 border border-slate-800 px-3 py-1 rounded-full">
+              Durata stimata: ${dayObj.estimatedMinutes} minuti
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+            ${escapeHtml(dayObj.title)}
+          </h2>
+          <p class="text-sm text-slate-400 mt-1.5">
+            ${escapeHtml(dayObj.summary)}
+          </p>
+        </div>
+      `;
+
+      const blocksHtml = dayObj.blocks.map((block) => {
+        const rounds = Math.max(1, block.rounds || 1);
+
+        const itemsHtml = block.items.map((item) => {
+          const custom = getItemCustomData(dayObj.dayNumber, item);
+
+          // Se il blocco ha più giri (es. 3, 4, 5 giri), mostriamo le spunte per ciascun giro
+          // Se ha 1 giro (es. warmup, AMRAP, EMOM), mostriamo la spunta singola dell'esercizio
+          let checksHtml = '';
+          let allItemRoundsChecked = true;
+
+          if (rounds > 1) {
+            const roundBoxes = [];
+            for (let r = 1; r <= rounds; r++) {
+              const key = getCheckKey(dayObj.dayNumber, block.id, item.id, r);
+              const isChecked = Boolean(state.checks[key]);
+              if (!isChecked) allItemRoundsChecked = false;
+
+              roundBoxes.push(`
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-950/90 border ${
+                  isChecked ? 'border-sky-500/50 bg-sky-500/10' : 'border-slate-800 hover:border-slate-700'
+                } cursor-pointer select-none transition">
+                  <input
+                    type="checkbox"
+                    class="kb-checkbox exercise-check"
+                    data-check-key="${key}"
+                    ${isChecked ? 'checked' : ''}
+                  />
+                  <span class="text-xs font-semibold ${isChecked ? 'text-sky-300' : 'text-slate-300'}">
+                    Giro ${r}
+                  </span>
+                </label>
+              `);
+            }
+            checksHtml = `
+              <div class="flex flex-wrap items-center gap-2 mt-3">
+                ${roundBoxes.join('')}
+              </div>
+            `;
+          } else {
+            const key = getCheckKey(dayObj.dayNumber, block.id, item.id, 1);
+            const isChecked = Boolean(state.checks[key]);
+            allItemRoundsChecked = isChecked;
+
+            checksHtml = `
+              <div class="flex items-center gap-2.5 mt-3">
+                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-950/90 border ${
+                  isChecked ? 'border-sky-500/50 bg-sky-500/10' : 'border-slate-800 hover:border-slate-700'
+                } cursor-pointer select-none transition">
+                  <input
+                    type="checkbox"
+                    class="kb-checkbox exercise-check"
+                    data-check-key="${key}"
+                    ${isChecked ? 'checked' : ''}
+                  />
+                  <span class="text-xs font-semibold ${isChecked ? 'text-sky-300' : 'text-slate-300'}">
+                    ${isChecked ? 'Completato' : 'Segna completato'}
+                  </span>
+                </label>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="rounded-xl bg-surface-950/75 border ${
+              allItemRoundsChecked ? 'border-slate-700/90 opacity-90' : 'border-slate-800/90'
+            } p-3.5 sm:p-4 transition">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-sm sm:text-base text-white ${
+                    allItemRoundsChecked ? 'line-through decoration-sky-400/70 text-slate-300' : ''
+                  }">
+                    ${escapeHtml(item.name)}
+                  </h4>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                    ${escapeHtml(item.prescription)}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Campi modificabili Carico e Note salvati automaticamente -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-slate-800/70">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-400 mb-1">
+                    Carico / Strumento
+                  </label>
+                  <input
+                    type="text"
+                    value="${escapeAttr(custom.load)}"
+                    data-day="${dayObj.dayNumber}"
+                    data-item-id="${item.id}"
+                    data-field="load"
+                    placeholder="Es. 24 kg / 36 kg / Corpo libero"
+                    class="custom-field-input w-full bg-surface-900 border border-slate-800 focus:border-sky-400 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-sky-200 font-medium focus:outline-none transition"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-400 mb-1">
+                    Note / Varianti / RPE
+                  </label>
+                  <input
+                    type="text"
+                    value="${escapeAttr(custom.note)}"
+                    data-day="${dayObj.dayNumber}"
+                    data-item-id="${item.id}"
+                    data-field="note"
+                    placeholder="Aggiungi nota personale..."
+                    class="custom-field-input w-full bg-surface-900 border border-slate-800 focus:border-sky-400 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-slate-200 focus:outline-none transition"
+                  />
+                </div>
+              </div>
+
+              ${checksHtml}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="bg-surface-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/80">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white">
+                  ${escapeHtml(block.title)}
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                  ${escapeHtml(block.subtitle)}
+                </p>
+              </div>
+              <span class="text-xs font-bold px-3 py-1 rounded-full border ${getBadgeClasses(block.badgeColor)}">
+                ${escapeHtml(block.badge)}
+              </span>
+            </div>
+
+            <div class="space-y-3">
+              ${itemsHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = headerHtml + blocksHtml;
+    }
+
+    /**
+     * Aggiorna l'intera UI in base allo stato corrente.
+     */
+    function renderAll() {
+      const currentDay = WORKOUT_DAYS.find((d) => d.dayNumber === state.activeDay) || WORKOUT_DAYS[0];
+      renderDaySelector();
+      renderSummaryPanel(currentDay);
+      renderWorkoutContent(currentDay);
+    }
+
+    /**
+     * Azzera esclusivamente le spunte del giorno attivo, mantenendo carichi e note.
+     */
+    function resetActiveDayChecks() {
+      const dayNum = state.activeDay;
+      const prefix = `d${dayNum}__`;
+
+      Object.keys(state.checks).forEach((key) => {
+        if (key.startsWith(prefix)) {
+          delete state.checks[key];
+        }
+      });
+
+      saveState();
+      renderAll();
+      showFeedback(`Spunte del Giorno ${dayNum} azzerate. Carichi e note conservati.`);
+    }
+
+    /**
+     * Escape HTML sicuro per evitare XSS.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    /**
+     * =========================================================================
+     * LOGICA DEL TIMER / CRONOMETRO INTEGRATO
+     * =========================================================================
+     */
+
+    function formatTime(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function setTimerMode(newMode) {
+      stopTimerTick();
+      timerState.running = false;
+      timerState.mode = newMode;
+      timerState.elapsedSeconds = 0;
+      timerState.intervalElapsedInRound = 0;
+      timerState.currentRound = 1;
+
+      const minInput = document.getElementById('countdown-minutes-input');
+      const secInput = document.getElementById('interval-seconds-input');
+      const roundsInput = document.getElementById('interval-rounds-input');
+
+      if (newMode === 'countdown') {
+        const mins = parseFloat(minInput?.value || '5') || 5;
+        timerState.remainingSeconds = Math.round(mins * 60);
+      } else if (newMode === 'interval') {
+        timerState.intervalSeconds = parseInt(secInput?.value || '60', 10) || 60;
+        timerState.totalRounds = parseInt(roundsInput?.value || '5', 10) || 5;
+        timerState.remainingSeconds = timerState.intervalSeconds;
+      } else {
+        timerState.remainingSeconds = 0;
+      }
+
+      updateTimerUI();
+    }
+
+    function applyPreset(presetKey) {
+      const minInput = document.getElementById('countdown-minutes-input');
+      const secInput = document.getElementById('interval-seconds-input');
+      const roundsInput = document.getElementById('interval-rounds-input');
+
+      if (presetKey === 'emom3') {
+        if (secInput) secInput.value = '60';
+        if (roundsInput) roundsInput.value = '3';
+        setTimerMode('interval');
+        showFeedback('Preset impostato: Warmup EMOM 3 minuti (3 round da 60s).');
+      } else if (presetKey === 'amrap5') {
+        if (minInput) minInput.value = '5';
+        setTimerMode('countdown');
+        showFeedback('Preset impostato: Finisher AMRAP 5 minuti.');
+      } else if (presetKey === 'emom11') {
+        if (secInput) secInput.value = '60';
+        if (roundsInput) roundsInput.value = '11';
+        setTimerMode('interval');
+        showFeedback('Preset impostato: EMOM 11 minuti (11 round da 60s).');
+      } else if (presetKey === 'metcon230') {
+        if (secInput) secInput.value = '150';
+        if (roundsInput) roundsInput.value = '5';
+        setTimerMode('interval');
+        showFeedback('Preset impostato: Metcon ogni 2:30 × 5 round.');
+      } else if (presetKey === 'rest90') {
+        if (minInput) minInput.value = '1.5';
+        setTimerMode('countdown');
+        showFeedback('Preset impostato: Pausa 1:30.');
+      }
+    }
+
+    function stopTimerTick() {
+      if (timerState.tickId !== null) {
+        clearInterval(timerState.tickId);
+        timerState.tickId = null;
+      }
+    }
+
+    function toggleTimerRunning() {
+      if (timerState.running) {
+        timerState.running = false;
+        stopTimerTick();
+        updateTimerUI();
+        return;
+      }
+
+      // Legge eventuali valori aggiornati dagli input se il timer era a 0
+      const minInput = document.getElementById('countdown-minutes-input');
+      const secInput = document.getElementById('interval-seconds-input');
+      const roundsInput = document.getElementById('interval-rounds-input');
+
+      if (timerState.mode === 'countdown' && timerState.remainingSeconds <= 0) {
+        const mins = parseFloat(minInput?.value || '5') || 5;
+        timerState.remainingSeconds = Math.round(mins * 60);
+      } else if (timerState.mode === 'interval' && timerState.elapsedSeconds === 0 && timerState.intervalElapsedInRound === 0) {
+        timerState.intervalSeconds = parseInt(secInput?.value || '60', 10) || 60;
+        timerState.totalRounds = parseInt(roundsInput?.value || '5', 10) || 5;
+        timerState.currentRound = 1;
+        timerState.remainingSeconds = timerState.intervalSeconds;
+      }
+
+      timerState.running = true;
+      playBeep(740, 0.1);
+      updateTimerUI();
+
+      timerState.tickId = setInterval(() => {
+        if (timerState.mode === 'stopwatch') {
+          timerState.elapsedSeconds += 1;
+        } else if (timerState.mode === 'countdown') {
+          if (timerState.remainingSeconds > 1) {
+            timerState.remainingSeconds -= 1;
+            timerState.elapsedSeconds += 1;
+            if (timerState.remainingSeconds <= 3) {
+              playBeep(660, 0.08);
+            }
+          } else {
+            timerState.remainingSeconds = 0;
+            timerState.elapsedSeconds += 1;
+            timerState.running = false;
+            stopTimerTick();
+            playBeep(1046, 0.28);
+          }
+        } else if (timerState.mode === 'interval') {
+          timerState.elapsedSeconds += 1;
+          timerState.intervalElapsedInRound += 1;
+          const leftInRound = timerState.intervalSeconds - timerState.intervalElapsedInRound;
+
+          if (leftInRound > 0 && leftInRound <= 3) {
+            playBeep(660, 0.08);
+          }
+
+          if (timerState.intervalElapsedInRound >= timerState.intervalSeconds) {
+            if (timerState.currentRound < timerState.totalRounds) {
+              timerState.currentRound += 1;
+              timerState.intervalElapsedInRound = 0;
+              playBeep(987, 0.22);
+            } else {
+              timerState.running = false;
+              stopTimerTick();
+              playBeep(1046, 0.3);
+            }
+          }
+        }
+
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function resetTimer() {
+      stopTimerTick();
+      timerState.running = false;
+      timerState.elapsedSeconds = 0;
+      timerState.intervalElapsedInRound = 0;
+      timerState.currentRound = 1;
+
+      const minInput = document.getElementById('countdown-minutes-input');
+      const secInput = document.getElementById('interval-seconds-input');
+      const roundsInput = document.getElementById('interval-rounds-input');
+
+      if (timerState.mode === 'countdown') {
+        const mins = parseFloat(minInput?.value || '5') || 5;
+        timerState.remainingSeconds = Math.round(mins * 60);
+      } else if (timerState.mode === 'interval') {
+        timerState.intervalSeconds = parseInt(secInput?.value || '60', 10) || 60;
+        timerState.totalRounds = parseInt(roundsInput?.value || '5', 10) || 5;
+        timerState.remainingSeconds = timerState.intervalSeconds;
+      } else {
+        timerState.remainingSeconds = 0;
+      }
+
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const displayEl = document.getElementById('timer-display');
+      const sublabelEl = document.getElementById('timer-sublabel');
+      const roundInfoEl = document.getElementById('timer-round-info');
+      const startBtn = document.getElementById('timer-start-pause-btn');
+      const customBox = document.getElementById('timer-custom-controls');
+      const intervalSecBox = document.getElementById('interval-sec-box');
+      const intervalRoundsBox = document.getElementById('interval-rounds-box');
+      const countdownMinBox = document.getElementById('countdown-min-box');
+
+      // Aggiorna stato pulsanti modalità
+      document.querySelectorAll('.timer-mode-btn').forEach((btn) => {
+        const isSelected = btn.dataset.timerMode === timerState.mode;
+        btn.className = `timer-mode-btn py-1.5 px-2 rounded-lg transition cursor-pointer ${
+          isSelected
+            ? 'bg-sky-400 text-slate-950 font-bold'
+            : 'text-slate-300 hover:text-white font-semibold'
+        }`;
+      });
+
+      // Mostra/nasconde campi custom
+      if (timerState.mode === 'stopwatch') {
+        customBox?.classList.add('hidden');
+        customBox?.classList.remove('grid');
+        if (sublabelEl) sublabelEl.textContent = 'Cronometro';
+        if (displayEl) displayEl.textContent = formatTime(timerState.elapsedSeconds);
+        if (roundInfoEl) {
+          roundInfoEl.textContent = timerState.running ? 'In esecuzione...' : 'Pronto all’avvio';
+        }
+      } else if (timerState.mode === 'countdown') {
+        customBox?.classList.remove('hidden');
+        customBox?.classList.add('grid');
+        countdownMinBox?.classList.remove('hidden');
+        intervalSecBox?.classList.add('hidden');
+        intervalRoundsBox?.classList.add('hidden');
+
+        if (sublabelEl) sublabelEl.textContent = 'Tempo residuo';
+        if (displayEl) displayEl.textContent = formatTime(timerState.remainingSeconds);
+        if (roundInfoEl) {
+          if (timerState.remainingSeconds === 0 && timerState.elapsedSeconds > 0 && !timerState.running) {
+            roundInfoEl.textContent = 'Tempo completato!';
+          } else {
+            roundInfoEl.textContent = timerState.running ? 'Countdown attivo...' : 'Imposta i minuti e avvia';
+          }
+        }
+      } else if (timerState.mode === 'interval') {
+        customBox?.classList.remove('hidden');
+        customBox?.classList.add('grid');
+        countdownMinBox?.classList.add('hidden');
+        intervalSecBox?.classList.remove('hidden');
+        intervalRoundsBox?.classList.remove('hidden');
+
+        const leftInRound = Math.max(0, timerState.intervalSeconds - timerState.intervalElapsedInRound);
+        if (sublabelEl) sublabelEl.textContent = `Round ${timerState.currentRound} / ${timerState.totalRounds}`;
+        if (displayEl) displayEl.textContent = formatTime(leftInRound);
+
+        // Suggerimento utile per EMOM 11' (dispari = Swing 36 kg, pari = Squat/Jump Squat)
+        let extraTip = '';
+        if (timerState.totalRounds === 11 && timerState.intervalSeconds === 60) {
+          extraTip = timerState.currentRound % 2 === 1
+            ? ' • Minuto dispari: 15 Swing 36 kg'
+            : ' • Minuto pari: 12 Jump/Goblet Squat';
+        }
+
+        if (roundInfoEl) {
+          if (!timerState.running && timerState.elapsedSeconds > 0 && timerState.currentRound >= timerState.totalRounds && timerState.intervalElapsedInRound >= timerState.intervalSeconds) {
+            roundInfoEl.textContent = 'Tutti i round completati!';
+          } else {
+            roundInfoEl.textContent = `Totale: ${formatTime(timerState.elapsedSeconds)}${extraTip}`;
+          }
+        }
+      }
+
+      if (startBtn) {
+        startBtn.textContent = timerState.running ? 'Pausa' : 'Avvia';
+        startBtn.className = timerState.running
+          ? 'py-2.5 px-4 rounded-xl text-sm font-bold bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-slate-950 transition cursor-pointer'
+          : 'py-2.5 px-4 rounded-xl text-sm font-bold bg-sky-400 hover:bg-sky-300 active:scale-[0.99] text-slate-950 transition cursor-pointer';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS & INIZIALIZZAZIONE
+     * =========================================================================
+     */
+
+    function bindEvents() {
+      // Selezione Giorno 1 - Giorno 4
+      document.getElementById('day-selector')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-day]');
+        if (!btn) return;
+        const selected = parseInt(btn.dataset.selectDay, 10);
+        if ([1, 2, 3, 4].includes(selected) && selected !== state.activeDay) {
+          state.activeDay = selected;
+          saveState();
+          renderAll();
+        }
+      });
+
+      // Spunte esercizi/giri
+      document.getElementById('workout-content')?.addEventListener('change', (e) => {
+        const checkbox = e.target.closest('.exercise-check');
+        if (checkbox) {
+          const key = checkbox.dataset.checkKey;
+          if (key) {
+            state.checks[key] = checkbox.checked;
+            saveState();
+            const currentDay = WORKOUT_DAYS.find((d) => d.dayNumber === state.activeDay) || WORKOUT_DAYS[0];
+            renderDaySelector();
+            renderSummaryPanel(currentDay);
+            renderWorkoutContent(currentDay);
+          }
+        }
+      });
+
+      // Modifica campi Carico e Note (salvataggio automatico)
+      document.getElementById('workout-content')?.addEventListener('input', (e) => {
+        const input = e.target.closest('.custom-field-input');
+        if (!input) return;
+
+        const dayNum = input.dataset.day;
+        const itemId = input.dataset.itemId;
+        const field = input.dataset.field;
+        if (!dayNum || !itemId || !field) return;
+
+        const dayObj = WORKOUT_DAYS.find((d) => String(d.dayNumber) === String(dayNum));
+        const baseItem = dayObj?.blocks.flatMap((b) => b.items).find((it) => it.id === itemId);
+        const key = `${dayNum}_${itemId}`;
+
+        const current = state.customData[key] || {
+          load: baseItem ? baseItem.defaultLoad : '',
+          note: baseItem ? baseItem.defaultNote : ''
+        };
+
+        current[field] = input.value;
+        state.customData[key] = current;
+        saveState();
+      });
+
+      // Pulsante "Azzera spunte giorno"
+      document.getElementById('reset-day-checks-btn')?.addEventListener('click', () => {
+        resetActiveDayChecks();
+      });
+
+      // Controlli Timer
+      document.querySelectorAll('.timer-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setTimerMode(btn.dataset.timerMode);
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      document.getElementById('timer-start-pause-btn')?.addEventListener('click', () => {
+        toggleTimerRunning();
+      });
+
+      document.getElementById('timer-reset-btn')?.addEventListener('click', () => {
+        resetTimer();
+      });
+
+      document.getElementById('sound-toggle-btn')?.addEventListener('click', (e) => {
+        timerState.soundEnabled = !timerState.soundEnabled;
+        e.currentTarget.textContent = timerState.soundEnabled ? '🔊 Audio ON' : '🔇 Audio OFF';
+      });
+
+      // Aggiorna valori countdown/intervallo se modificati quando il timer è fermo
+      ['countdown-minutes-input', 'interval-seconds-input', 'interval-rounds-input'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          if (!timerState.running) {
+            resetTimer();
+          }
+        });
+      });
+    }
+
+    // Avvio iniziale
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      updateTimerUI();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
